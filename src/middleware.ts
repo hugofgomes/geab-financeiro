@@ -8,7 +8,10 @@ const AVISO_HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8
 
 export async function middleware(req: NextRequest) {
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0].toLowerCase()
-  if (SAIU_DO_AR.includes(host)) return new NextResponse(AVISO_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
+  // Nesses endereços o público vê só o aviso; login, recuperação de senha e quem já tem sessão (admin, diretoria, atletas) seguem normalmente.
+  const temSessao = req.cookies.getAll().some((c) => /^sb-.*-auth-token/.test(c.name))
+  const rotaLivre = ["/login", "/recuperar", "/redefinir-senha", "/auth/confirmar"].includes(req.nextUrl.pathname)
+  if (SAIU_DO_AR.includes(host) && !temSessao && !rotaLivre) return new NextResponse(AVISO_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) return NextResponse.next()
