@@ -3,7 +3,12 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { isAdminOnlyPath, isStaff } from "@/lib/roles"
 
+const SAIU_DO_AR = ["geab.vendadigital.com"]
+const AVISO_HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Agora somos todos Partigol</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0f2a4a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}main{max-width:560px}h1{margin:0 0 16px;font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;letter-spacing:-.02em}h2{margin:0 0 12px;font-size:1.25rem;font-weight:600;color:#9fd1ff}p{margin:0 0 28px;font-size:1.05rem;line-height:1.55;color:#d6e2f0}a{display:inline-block;padding:14px 28px;border-radius:10px;background:#fff;color:#0f2a4a;font-weight:600;text-decoration:none}a:hover{background:#e6eef8}</style></head><body><main><h1>AGORA SOMOS TODOS PARTIGOL</h1><h2>O jogo começa aqui.</h2><p>Encontre quadras, organize partidas e conecte jogadores em uma única plataforma.</p><a href="https://partigol.com.br">Conhecer a Partigol</a></main></body></html>`
+
 export async function middleware(req: NextRequest) {
+  const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0].toLowerCase()
+  if (SAIU_DO_AR.includes(host)) return new NextResponse(AVISO_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } })
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) return NextResponse.next()
